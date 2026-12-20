@@ -16,8 +16,7 @@ h1{font-size:19px;font-weight:650;margin:0}
 .tiles{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:16px 0}
 .tiles.four{grid-template-columns:repeat(4,1fr)}
 @media(max-width:560px){.tiles.four{grid-template-columns:1fr 1fr}}
-.tile.carn{border-color:var(--rust)}.tile.carn .tl{color:var(--rust)}.tile.carn .tn{font-size:18px;white-space:nowrap}
-.tile.carn .vs{color:var(--muted);font-weight:400}
+.tile.carn{border-color:var(--rust)}.tile.carn .tl{color:var(--rust)}
 .tile{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
 .tl{font-size:10.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
 .tn{font-size:21px;font-weight:650;font-variant-numeric:tabular-nums}
@@ -79,8 +78,8 @@ document.getElementById("tiles").innerHTML = CFG.hasOpp
   ? tile("Carter — if held","–","","cz")+tile(CFG.oppName+" — if held","–","","wz")+tile("Head-to-head","–","opposite-side games","h2h")+tile("Carnage","–","","carn","carn")
   : tile("Carter — if held","–","","cz")+tile("Points if held","–","","pts")+tile("Pending","–","picks not yet started","pend");
 if(CFG.hasOpp)document.getElementById("tiles").classList.add("four");
-// Carnage (wins only): how far ahead each side ends up if it sweeps every game the two of you differ on.
-// Opposite sides: exactly one of you gets the win. One-sided pick: only that player can gain. Same pick: nothing.
+// Carnage (wins only): remaining swing in the Carter-vs-opponent win gap from games not yet final.
+// Opposite sides = 2 (one gains, the other doesn't: a two-win swing). One-sided pick = 1. Same pick = 0.
 function kind(g){
   if(g.cz&&g.wz) return g.cz.side===g.wz.side?"":"opp";
   return g.cz?"cz":g.wz?"wz":"";
@@ -100,7 +99,7 @@ async function tick(){
         state:c.status.type.state, det:c.status.type.shortDetail,
         pos:pos, dd:sit.downDistanceText||""};
     }
-    let czW=0,czL=0,czP=0,czPend=0,czBank=0,czRisk=0,wzW=0,wzL=0,wzP=0,wzBank=0,wzRisk=0,h2hC=0,h2hW=0,carnNet=0,oppLeft=0,czLeft=0,wzLeft=0,nOpp=0,nCz=0,nWz=0;
+    let czW=0,czL=0,czP=0,czPend=0,czBank=0,czRisk=0,wzW=0,wzL=0,wzP=0,wzBank=0,wzRisk=0,h2hC=0,h2hW=0,oppLeft=0,czLeft=0,wzLeft=0;
     let html="";
     for(const g of GAMES){
       const e=emap[g.away+"@"+g.home]||{hs:0,as:0,state:"pre",det:g.kick||"—",pos:"",dd:""};
@@ -120,11 +119,7 @@ async function tick(){
       }
       const k=kind(g);
       if(k){
-        if(k==="opp")nOpp++; else if(k==="cz")nCz++; else nWz++;
-        if(final){
-          const won=p=>p&&coverState(g,p.side,e.hs,e.as,true)==="win";
-          carnNet+=(won(g.cz)?1:0)-(won(g.wz)?1:0);
-        } else if(k==="opp")oppLeft++; else if(k==="cz")czLeft++; else wzLeft++;
+        if(!final){ if(k==="opp")oppLeft++; else if(k==="cz")czLeft++; else wzLeft++; }
         if(k==="opp") chips+=`<span class="pk sw ${final?"done":""}">⚔ H2H</span>`;
       }
       if((final||live)&&g.cz&&g.wz&&g.cz.side!==g.wz.side){
@@ -145,10 +140,9 @@ async function tick(){
       document.getElementById("wz-n").textContent=wzW+"-"+wzL+(wzP?"-"+wzP:"");
       document.getElementById("wz-s").textContent="pts if held: "+wzBank+"/"+wzRisk+" risked";
       document.getElementById("h2h-n").textContent=h2hC+"-"+h2hW;
-      const czMax=carnNet+oppLeft+czLeft, wzMax=-carnNet+oppLeft+wzLeft, sg=v=>(v>=0?"+":"−")+Math.abs(v);
-      document.getElementById("carn-n").innerHTML=`CZ ${sg(czMax)} <span class="vs">/</span> ${CFG.oppShort} ${sg(wzMax)}`;
-      document.getElementById("carn-s").textContent="wins up if either sweeps · "+nOpp+" H2H, "+nCz+" vs "+nWz+" solo"
-        +(carnNet?" · now "+(carnNet>0?"CZ":CFG.oppShort)+" +"+Math.abs(carnNet):"")+((oppLeft+czLeft+wzLeft)?"":" · all final");
+      const left=2*oppLeft+czLeft+wzLeft;
+      document.getElementById("carn-n").textContent=left;
+      document.getElementById("carn-s").textContent=left?"win swing left · "+oppLeft+" H2H ×2, "+(czLeft+wzLeft)+" solo":"all final";
     } else {
       document.getElementById("pts-n").textContent=czBank+" / 10";
       document.getElementById("pts-s").textContent=czRisk+" pts in play so far";
