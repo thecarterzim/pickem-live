@@ -16,7 +16,7 @@ h1{font-size:19px;font-weight:650;margin:0}
 .tiles{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:16px 0}
 .tiles.four{grid-template-columns:repeat(4,1fr)}
 @media(max-width:560px){.tiles.four{grid-template-columns:1fr 1fr}}
-.tile.carn{border-color:var(--rust)}.tile.carn .tl{color:var(--rust)}
+.tile.carn{border-color:var(--rust)}.tile.carn .tl{color:var(--rust)}.tile.carn .of{color:var(--muted);font-weight:500}
 .tile{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
 .tl{font-size:10.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
 .tn{font-size:21px;font-weight:650;font-variant-numeric:tabular-nums}
@@ -99,7 +99,7 @@ async function tick(){
         state:c.status.type.state, det:c.status.type.shortDetail,
         pos:pos, dd:sit.downDistanceText||""};
     }
-    let czW=0,czL=0,czP=0,czPend=0,czBank=0,czRisk=0,wzW=0,wzL=0,wzP=0,wzBank=0,wzRisk=0,h2hC=0,h2hW=0,oppLeft=0,czLeft=0,wzLeft=0;
+    let czW=0,czL=0,czP=0,czPend=0,czBank=0,czRisk=0,wzW=0,wzL=0,wzP=0,wzBank=0,wzRisk=0,h2hC=0,h2hW=0,oppLeft=0,czLeft=0,wzLeft=0,carnTot=0;
     let html="";
     for(const g of GAMES){
       const e=emap[g.away+"@"+g.home]||{hs:0,as:0,state:"pre",det:g.kick||"—",pos:"",dd:""};
@@ -119,6 +119,7 @@ async function tick(){
       }
       const k=kind(g);
       if(k){
+        carnTot+=k==="opp"?2:1;
         if(!final){ if(k==="opp")oppLeft++; else if(k==="cz")czLeft++; else wzLeft++; }
         if(k==="opp") chips+=`<span class="pk sw ${final?"done":""}">⚔ H2H</span>`;
       }
@@ -141,7 +142,7 @@ async function tick(){
       document.getElementById("wz-s").textContent="pts if held: "+wzBank+"/"+wzRisk+" risked";
       document.getElementById("h2h-n").textContent=h2hC+"-"+h2hW;
       const left=2*oppLeft+czLeft+wzLeft;
-      document.getElementById("carn-n").textContent=left;
+      document.getElementById("carn-n").innerHTML=left+'<span class="of">/'+carnTot+'</span>';
       document.getElementById("carn-s").textContent=left?"win swing left · "+oppLeft+" H2H ×2, "+(czLeft+wzLeft)+" solo":"all final";
     } else {
       document.getElementById("pts-n").textContent=czBank+" / 10";
