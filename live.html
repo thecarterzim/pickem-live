@@ -16,7 +16,7 @@ h1{font-size:19px;font-weight:650;margin:0}
 .tiles{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:16px 0}
 .tiles.four{grid-template-columns:repeat(4,1fr)}
 @media(max-width:560px){.tiles.four{grid-template-columns:1fr 1fr}}
-.tile.carn{border-color:var(--rust)}.tile.carn .tl{color:var(--rust)}.tile.carn .of{color:var(--muted);font-weight:500}
+.tile.carn{border-color:var(--rust)}.tile.carn .tl{color:var(--rust)}
 .tile{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
 .tl{font-size:10.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
 .tn{font-size:21px;font-weight:650;font-variant-numeric:tabular-nums}
@@ -66,7 +66,7 @@ border:1px solid var(--line);color:var(--muted)}
 <script>
 // line = points HOME is favored by (negative = home dog). cz = Carter, wz = opponent.
 const GAMES=[{"away": "SF", "home": "LAC", "line": -10.5, "kick": "Thu 8:15PM ET"}, {"away": "SEA", "home": "PHI", "line": -11.5, "kick": "Sat 5:00PM ET", "cz": {"side": "PHI"}, "wz": {"side": "PHI"}}, {"away": "CHI", "home": "BUF", "line": 3.0, "kick": "Sat 8:20PM ET", "wz": {"side": "BUF"}}, {"away": "ATL", "home": "WAS", "line": 5.5, "kick": "Sun 1:00PM ET", "cz": {"side": "ATL"}}, {"away": "BAL", "home": "PIT", "line": 2.5, "kick": "Sun 1:00PM ET", "cz": {"side": "BAL", "pts": 4, "tb": 1}}, {"away": "CIN", "home": "CAR", "line": -3.5, "kick": "Sun 1:00PM ET", "wz": {"side": "CIN", "pts": 4, "tb": 1}}, {"away": "CLE", "home": "NYG", "line": 3.0, "kick": "Sun 1:00PM ET", "cz": {"side": "NYG"}}, {"away": "IND", "home": "TEN", "line": -1.5, "kick": "Sun 1:00PM ET", "cz": {"side": "TEN", "pts": 4, "tb": 1}}, {"away": "JAX", "home": "HOU", "line": 3.0, "kick": "Sun 1:00PM ET", "cz": {"side": "JAX"}, "wz": {"side": "HOU"}}, {"away": "MIA", "home": "GB", "line": 13.5, "kick": "Sun 1:00PM ET", "wz": {"side": "GB", "pts": 2}}, {"away": "NO", "home": "TB", "line": 6.5, "kick": "Sun 1:00PM ET", "cz": {"side": "NO", "pts": 2}}, {"away": "NYJ", "home": "ARI", "line": -4.5, "kick": "Sun 4:05PM ET", "cz": {"side": "ARI"}, "wz": {"side": "NYJ"}}, {"away": "DAL", "home": "LA", "line": 3.5, "kick": "Sun 4:25PM ET", "cz": {"side": "DAL"}, "wz": {"side": "LA", "pts": 4, "tb": 1}}, {"away": "DEN", "home": "LV", "line": -7.0, "kick": "Sun 4:25PM ET", "cz": {"side": "LV"}, "wz": {"side": "DEN"}}, {"away": "DET", "home": "MIN", "line": 4.5, "kick": "Sun 8:20PM ET", "wz": {"side": "DET"}}, {"away": "NE", "home": "KC", "line": 10.5, "kick": "Mon 8:15PM ET", "wz": {"side": "KC"}}];
-const CFG={"season": 2026, "week": 15, "hasOpp": true, "oppName": "Walker", "oppShort": "WZ"};
+const CFG={"season": 2026, "week": 15, "hasOpp": true, "oppName": "Walker", "oppShort": "WZ", "carnAvg": 13.0};
 const ALIAS={WSH:"WAS",LAR:"LA",JAC:"JAX"};
 const URL_="https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?seasontype=2&week="+CFG.week+"&dates="+CFG.season;
 function coverState(g,side,hs,as,final){
@@ -99,7 +99,7 @@ async function tick(){
         state:c.status.type.state, det:c.status.type.shortDetail,
         pos:pos, dd:sit.downDistanceText||""};
     }
-    let czW=0,czL=0,czP=0,czPend=0,czBank=0,czRisk=0,wzW=0,wzL=0,wzP=0,wzBank=0,wzRisk=0,h2hC=0,h2hW=0,oppLeft=0,czLeft=0,wzLeft=0,carnTot=0;
+    let czW=0,czL=0,czP=0,czPend=0,czBank=0,czRisk=0,wzW=0,wzL=0,wzP=0,wzBank=0,wzRisk=0,h2hC=0,h2hW=0,oppLeft=0,czLeft=0,wzLeft=0;
     let html="";
     for(const g of GAMES){
       const e=emap[g.away+"@"+g.home]||{hs:0,as:0,state:"pre",det:g.kick||"—",pos:"",dd:""};
@@ -119,7 +119,6 @@ async function tick(){
       }
       const k=kind(g);
       if(k){
-        carnTot+=k==="opp"?2:1;
         if(!final){ if(k==="opp")oppLeft++; else if(k==="cz")czLeft++; else wzLeft++; }
         if(k==="opp") chips+=`<span class="pk sw ${final?"done":""}">⚔ H2H</span>`;
       }
@@ -142,8 +141,8 @@ async function tick(){
       document.getElementById("wz-s").textContent="pts if held: "+wzBank+"/"+wzRisk+" risked";
       document.getElementById("h2h-n").textContent=h2hC+"-"+h2hW;
       const left=2*oppLeft+czLeft+wzLeft;
-      document.getElementById("carn-n").innerHTML=left+'<span class="of">/'+carnTot+'</span>';
-      document.getElementById("carn-s").textContent=left?"win swing left · "+oppLeft+" H2H ×2, "+(czLeft+wzLeft)+" solo":"all final";
+      document.getElementById("carn-n").textContent=left;
+      document.getElementById("carn-s").textContent=CFG.carnAvg!=null?"season avg "+CFG.carnAvg:"";
     } else {
       document.getElementById("pts-n").textContent=czBank+" / 10";
       document.getElementById("pts-s").textContent=czRisk+" pts in play so far";
