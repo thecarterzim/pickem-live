@@ -14,6 +14,9 @@ font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
 h1{font-size:19px;font-weight:650;margin:0}
 .sub{color:var(--muted);font-size:12.5px;margin-top:3px}
 .tiles{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:16px 0}
+.tiles.four{grid-template-columns:repeat(4,1fr)}
+@media(max-width:560px){.tiles.four{grid-template-columns:1fr 1fr}}
+.tile.carn{border-color:var(--rust)}.tile.carn .tl{color:var(--rust)}
 .tile{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
 .tl{font-size:10.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
 .tn{font-size:21px;font-weight:650;font-variant-numeric:tabular-nums}
@@ -33,6 +36,8 @@ border:1px solid var(--line);color:var(--muted)}
 .pk.cover{background:var(--green-soft);color:var(--green);border-color:transparent}
 .pk.behind{background:var(--red-soft);color:var(--red);border-color:transparent}
 .pk.push{background:var(--amber-soft);color:var(--amber);border-color:transparent}
+.pk.sw{border-style:dashed;color:var(--rust);border-color:var(--rust)}
+.pk.sw.done{opacity:.55}
 .foot{font-size:12px;color:var(--muted);margin-top:16px}
 .err{color:var(--rust);font-size:12.5px;margin:8px 0}
 </style></head><body><style>
@@ -68,10 +73,18 @@ function coverState(g,side,hs,as,final){
   const m=hs-as, edge=(side===g.home)?(m-g.line):(g.line-m);
   if(edge>0)return final?"win":"cover"; if(edge<0)return final?"loss":"behind"; return "push";
 }
-function tile(label,num,sub,id){return `<div class="tile"><div class="tl">${label}</div><div class="tn" id="${id}-n">${num}</div><div class="ts" id="${id}-s">${sub}</div></div>`;}
+function tile(label,num,sub,id,cls){return `<div class="tile ${cls||""}"><div class="tl">${label}</div><div class="tn" id="${id}-n">${num}</div><div class="ts" id="${id}-s">${sub}</div></div>`;}
 document.getElementById("tiles").innerHTML = CFG.hasOpp
-  ? tile("Carter — if held","–","","cz")+tile(CFG.oppName+" — if held","–","","wz")+tile("Head-to-head","–","opposite-side games","h2h")
+  ? tile("Carter — if held","–","","cz")+tile(CFG.oppName+" — if held","–","","wz")+tile("Head-to-head","–","opposite-side games","h2h")+tile("Carnage","–","","carn","carn")
   : tile("Carter — if held","–","","cz")+tile("Points if held","–","","pts")+tile("Pending","–","picks not yet started","pend");
+if(CFG.hasOpp)document.getElementById("tiles").classList.add("four");
+// Carnage: how far one game can move Carter vs the opponent. A pick is worth 1 (the cover) + its bonus pts.
+// Opposite sides: both picks are at stake; one-sided pick: that pick; same pick: only a pts difference.
+function val(p){return p?1+(p.pts||0):0}
+function swing(g){
+  if(g.cz&&g.wz) return g.cz.side===g.wz.side?Math.abs((g.cz.pts||0)-(g.wz.pts||0)):val(g.cz)+val(g.wz);
+  return val(g.cz)+val(g.wz);
+}
 async function tick(){
   try{
     const d=await fetch(URL_).then(r=>r.json());
@@ -87,7 +100,7 @@ async function tick(){
         state:c.status.type.state, det:c.status.type.shortDetail,
         pos:pos, dd:sit.downDistanceText||""};
     }
-    let czW=0,czL=0,czP=0,czPend=0,czBank=0,czRisk=0,wzW=0,wzL=0,wzP=0,wzBank=0,wzRisk=0,h2hC=0,h2hW=0;
+    let czW=0,czL=0,czP=0,czPend=0,czBank=0,czRisk=0,wzW=0,wzL=0,wzP=0,wzBank=0,wzRisk=0,h2hC=0,h2hW=0,carnNet=0,carnTot=0,carnLive=0,carnLeft=0,nOpp=0;
     let html="";
     for(const g of GAMES){
       const e=emap[g.away+"@"+g.home]||{hs:0,as:0,state:"pre",det:g.kick||"—",pos:"",dd:""};
@@ -104,6 +117,16 @@ async function tick(){
           else{wzRisk+=p.pts||0;if(w){wzW++;wzBank+=p.pts||0}else if(l)wzL++;else wzP++;}
         } else if(who==="CZ") czPend++;
         chips+=`<span class="pk ${cls}">${who} ${txt}</span>`;
+      }
+      const sw=swing(g); carnTot+=sw;
+      if(g.cz&&g.wz&&g.cz.side!==g.wz.side) nOpp++;
+      if(sw){
+        if(final||live){
+          const won=p=>p&&["win","cover"].includes(coverState(g,p.side,e.hs,e.as,final));
+          carnNet+=(won(g.cz)?val(g.cz):0)-(won(g.wz)?val(g.wz):0);
+          if(live) carnLive+=sw;
+        } else carnLeft+=sw;
+        chips+=`<span class="pk sw ${final?"done":""}">⚡ ${sw}</span>`;
       }
       if((final||live)&&g.cz&&g.wz&&g.cz.side!==g.wz.side){
         h2hC+=["win","cover"].includes(coverState(g,g.cz.side,e.hs,e.as,final))?1:0;
@@ -123,6 +146,8 @@ async function tick(){
       document.getElementById("wz-n").textContent=wzW+"-"+wzL+(wzP?"-"+wzP:"");
       document.getElementById("wz-s").textContent="pts if held: "+wzBank+"/"+wzRisk+" risked";
       document.getElementById("h2h-n").textContent=h2hC+"-"+h2hW;
+      document.getElementById("carn-n").textContent=carnNet>0?"+"+carnNet+" CZ":carnNet<0?"+"+(-carnNet)+" "+CFG.oppShort:"Even";
+      document.getElementById("carn-s").textContent=carnTot+" swing · "+(carnLive?carnLive+" live · ":"")+carnLeft+" to play · "+nOpp+" opposite";
     } else {
       document.getElementById("pts-n").textContent=czBank+" / 10";
       document.getElementById("pts-s").textContent=czRisk+" pts in play so far";
