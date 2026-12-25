@@ -1,6 +1,6 @@
 <!doctype html><html><head>
 <meta charset="utf-8"><meta http-equiv="Cache-Control" content="no-store"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Week 15 Live — Carter vs Walker</title>
+<title>Week 16 Live — Carter</title>
 <style>
 :root{--bg:#FAFAF9;--surface:#FFF;--ink:#1B1F24;--muted:#67707A;--line:#E8E6E2;
 --green:#15803D;--green-soft:#E9F4EC;--rust:#B45309;--rust-soft:#FBEFE2;--amber:#A16207;
@@ -56,17 +56,17 @@ border:1px solid var(--line);color:var(--muted)}
 @media (prefers-color-scheme:dark){.hqn{background:rgba(19,21,25,.92);border-color:#2A2E35}.hqn-brand{color:#E8EAED}.hqn-brand span{color:#2EA366}
   .hqn a.t{color:#9AA3AD}.hqn a.t:hover{background:#22262D;color:#E8EAED}.hqn a.t.on{background:#E8EAED;color:#131519}}
 </style><div class="hqn" role="navigation" aria-label="Pick'em pages"><div class="hqn-in"><a class="hqn-brand" href="index.html">PICK<span>&rsquo;</span>EM</a><a class="t" href="index.html">Home</a><a class="t" href="war-room.html">War Room</a><a class="t" href="scoreboard.html">Pool</a><a class="t on" href="live.html" aria-current="page">Live</a><a class="t" id="hqn-crowd" href="scoreboard.html#crowd" hidden>Crowd</a><script>try{if(localStorage.getItem("crowdNav")||(/scoreboard[.]html$/.test(location.pathname)&&location.hash==="#crowd"))document.getElementById("hqn-crowd").hidden=false}catch(e){}</script></div></div><div class="wrap">
-<h1>Week 15 Live — Carter vs Walker</h1>
+<h1>Week 16 Live — Carter</h1>
 <div class="sub" id="upd">loading scores…</div>
 <div class="tiles" id="tiles"></div>
 <div id="games"></div>
-<div class="foot">Cover status is live and provisional until final. CZ chips = Carter, WZ = Walker. Auto-refreshes every 30s from ESPN. MNF tiebreaker: Carter 34, Walker 45 (NE@KC).</div>
+<div class="foot">Cover status is live and provisional until final. CZ chips = Carter. Auto-refreshes every 30s from ESPN. MNF tiebreaker: Carter nan (NYG@DET). Walker's picks not loaded — rerun with --opp <csv> to add them.</div>
 <div class="err" id="err"></div>
 </div>
 <script>
 // line = points HOME is favored by (negative = home dog). cz = Carter, wz = opponent.
-const GAMES=[{"away": "SF", "home": "LAC", "line": -10.5, "kick": "Thu 8:15PM ET"}, {"away": "SEA", "home": "PHI", "line": -11.5, "kick": "Sat 5:00PM ET", "cz": {"side": "PHI"}, "wz": {"side": "PHI"}}, {"away": "CHI", "home": "BUF", "line": 3.0, "kick": "Sat 8:20PM ET", "wz": {"side": "BUF"}}, {"away": "ATL", "home": "WAS", "line": 5.5, "kick": "Sun 1:00PM ET", "cz": {"side": "ATL"}}, {"away": "BAL", "home": "PIT", "line": 2.5, "kick": "Sun 1:00PM ET", "cz": {"side": "BAL", "pts": 4, "tb": 1}}, {"away": "CIN", "home": "CAR", "line": -3.5, "kick": "Sun 1:00PM ET", "wz": {"side": "CIN", "pts": 4, "tb": 1}}, {"away": "CLE", "home": "NYG", "line": 3.0, "kick": "Sun 1:00PM ET", "cz": {"side": "NYG"}}, {"away": "IND", "home": "TEN", "line": -1.5, "kick": "Sun 1:00PM ET", "cz": {"side": "TEN", "pts": 4, "tb": 1}}, {"away": "JAX", "home": "HOU", "line": 3.0, "kick": "Sun 1:00PM ET", "cz": {"side": "JAX"}, "wz": {"side": "HOU"}}, {"away": "MIA", "home": "GB", "line": 13.5, "kick": "Sun 1:00PM ET", "wz": {"side": "GB", "pts": 2}}, {"away": "NO", "home": "TB", "line": 6.5, "kick": "Sun 1:00PM ET", "cz": {"side": "NO", "pts": 2}}, {"away": "NYJ", "home": "ARI", "line": -4.5, "kick": "Sun 4:05PM ET", "cz": {"side": "ARI"}, "wz": {"side": "NYJ"}}, {"away": "DAL", "home": "LA", "line": 3.5, "kick": "Sun 4:25PM ET", "cz": {"side": "DAL"}, "wz": {"side": "LA", "pts": 4, "tb": 1}}, {"away": "DEN", "home": "LV", "line": -7.0, "kick": "Sun 4:25PM ET", "cz": {"side": "LV"}, "wz": {"side": "DEN"}}, {"away": "DET", "home": "MIN", "line": 4.5, "kick": "Sun 8:20PM ET", "wz": {"side": "DET"}}, {"away": "NE", "home": "KC", "line": 10.5, "kick": "Mon 8:15PM ET", "wz": {"side": "KC"}}];
-const CFG={"season": 2026, "week": 15, "hasOpp": true, "oppName": "Walker", "oppShort": "WZ", "carnAvg": 13.0};
+const GAMES=[{"away": "HOU", "home": "PHI", "line": -7.0, "kick": "Thu 8:15PM ET"}, {"away": "GB", "home": "CHI", "line": 3.5, "kick": "Fri 1:00PM ET", "cz": {"side": "CHI"}}, {"away": "BUF", "home": "DEN", "line": -3.0, "kick": "Fri 4:30PM ET"}, {"away": "LA", "home": "SEA", "line": 3.5, "kick": "Fri 8:15PM ET"}, {"away": "CIN", "home": "IND", "line": -7.0, "kick": "Sat 4:30PM ET"}, {"away": "WAS", "home": "MIN", "line": 7.0, "kick": "Sat 8:00PM ET"}, {"away": "ARI", "home": "NO", "line": 6.0, "kick": "Sun 1:00PM ET"}, {"away": "CAR", "home": "PIT", "line": -3.0, "kick": "Sun 1:00PM ET"}, {"away": "CLE", "home": "BAL", "line": 3.0, "kick": "Sun 1:00PM ET"}, {"away": "LAC", "home": "MIA", "line": -4.5, "kick": "Sun 1:00PM ET"}, {"away": "NE", "home": "NYJ", "line": 1.5, "kick": "Sun 1:00PM ET"}, {"away": "TB", "home": "ATL", "line": -3.0, "kick": "Sun 1:00PM ET"}, {"away": "TEN", "home": "LV", "line": 3.0, "kick": "Sun 4:05PM ET"}, {"away": "SF", "home": "KC", "line": -3.0, "kick": "Sun 4:25PM ET"}, {"away": "JAX", "home": "DAL", "line": -3.5, "kick": "Sun 8:20PM ET"}, {"away": "NYG", "home": "DET", "line": 6.0, "kick": "Mon 8:15PM ET"}];
+const CFG={"season": 2026, "week": 16, "hasOpp": false, "oppName": "Walker", "oppShort": "WZ", "carnAvg": 13.3};
 const ALIAS={WSH:"WAS",LAR:"LA",JAC:"JAX"};
 const URL_="https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?seasontype=2&week="+CFG.week+"&dates="+CFG.season;
 function coverState(g,side,hs,as,final){
